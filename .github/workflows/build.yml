@@ -1,0 +1,26 @@
+name: Build PhoneDisk
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Скачать adb (Google platform-tools)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
+          Expand-Archive pt.zip -DestinationPath pt
+          New-Item -ItemType Directory -Force PhoneDisk/adb | Out-Null
+          Copy-Item pt/platform-tools/adb.exe, pt/platform-tools/AdbWinApi.dll, pt/platform-tools/AdbWinUsbApi.dll PhoneDisk/adb/
+      - name: Сборка
+        run: dotnet build PhoneDisk/PhoneDisk.csproj -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhoneDisk
+          path: out
+
