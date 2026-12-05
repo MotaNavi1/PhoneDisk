@@ -30,7 +30,18 @@ namespace PhoneDisk.Services
     // Работа с телефоном через ADB. Ничего не меняет на телефоне — только читает.
     public class AdbService
     {
-        readonly string _adbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "adb", "adb.exe");
+        readonly string _adbPath = FindAdb();
+
+        // Windows 7 (версия 6.1) не умеет запускать новый adb — для неё берём старую версию
+        static string FindAdb()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string normal = Path.Combine(baseDir, "adb", "adb.exe");
+            string legacy = Path.Combine(baseDir, "adb-legacy", "adb.exe");
+            bool oldWindows = Environment.OSVersion.Version < new Version(6, 2);
+            if (oldWindows && File.Exists(legacy)) return legacy;
+            return normal;
+        }
 
         public bool IsAvailable { get { return File.Exists(_adbPath); } }
 

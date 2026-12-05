@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="adb\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="adb-legacy\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
