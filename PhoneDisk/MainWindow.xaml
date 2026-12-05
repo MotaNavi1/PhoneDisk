@@ -1,0 +1,112 @@
+<Window x:Class="PhoneDisk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PhoneDisk.Controls"
+        Title="PhoneDisk — анализ памяти телефона" Width="1100" Height="720" MinWidth="900" MinHeight="600"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Боковая навигация -->
+        <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="16">
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource SecondaryButton}" Content="Сменить тему" Click="Theme_Click"/>
+                <StackPanel>
+                    <TextBlock Text="PhoneDisk" FontSize="22" FontWeight="SemiBold" Margin="8,8,0,24"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Главная" Tag="home" GroupName="nav" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Категории" Tag="cat" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Карта памяти" Tag="map" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Большие файлы" Tag="big" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Фото и видео" Tag="media" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="Приложения" Tag="apps" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}" Content="История" Tag="hist" GroupName="nav" Checked="Nav_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Содержимое -->
+        <Grid Grid.Column="1">
+            <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="32,28">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnAnalyze" Style="{StaticResource PrimaryButton}" Content="Начать анализ" Click="Analyze_Click"/>
+                            <Button x:Name="BtnRepeat" Style="{StaticResource SecondaryButton}" Content="Повторить анализ" Margin="10,0,0,0" IsEnabled="False" Click="Analyze_Click"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Главная" FontSize="28" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="LastScanText" Text="Последнее сканирование: —" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Устройство -->
+                    <Border Style="{StaticResource Card}" Margin="0,24,0,0">
+                        <StackPanel>
+                            <TextBlock Text="УСТРОЙСТВО" FontSize="11" Foreground="{DynamicResource SubTextBrush}"/>
+                            <TextBlock x:Name="DeviceName" Text="Телефон не подключён" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="AndroidText" Text="" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Top" Margin="0,5,8,0"/>
+                                <TextBlock x:Name="StatusText" Text="Проверяю подключение…" TextWrapping="Wrap" MaxWidth="700"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Память -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="270" Height="270" HorizontalAlignment="Left">
+                                <c:DonutChart x:Name="Chart"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="CenterPercent" Text="—" FontSize="34" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="занято" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="DemoBadge" Text="ДЕМО-ДАННЫЕ (телефон не подключён)" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <UniformGrid Columns="3">
+                                    <StackPanel>
+                                        <TextBlock Text="Всего" Foreground="{DynamicResource SubTextBrush}"/>
+                                        <TextBlock x:Name="TotalText" Text="—" FontSize="22" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Занято" Foreground="{DynamicResource SubTextBrush}"/>
+                                        <TextBlock x:Name="UsedText" Text="—" FontSize="22" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Свободно" Foreground="{DynamicResource SubTextBrush}"/>
+                                        <TextBlock x:Name="FreeText" Text="—" FontSize="22" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                                <ItemsControl x:Name="Legend" Margin="0,22,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,4">
+                                                <Ellipse Width="10" Height="10" Fill="{Binding Brush}" Margin="0,0,10,0"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource SubTextBrush}"/>
+                                                <TextBlock Text="{Binding Name}"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel x:Name="PagePlaceholder" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="PlaceholderTitle" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="PlaceholderText" Foreground="{DynamicResource SubTextBrush}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

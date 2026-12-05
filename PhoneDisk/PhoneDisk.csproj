@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>8.0</LangVersion>
+    <AssemblyName>PhoneDisk</AssemblyName>
+    <RootNamespace>PhoneDisk</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="adb\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
