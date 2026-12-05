@@ -17,6 +17,13 @@ jobs:
           Expand-Archive pt.zip -DestinationPath pt
           New-Item -ItemType Directory -Force PhoneDisk/adb | Out-Null
           Copy-Item pt/platform-tools/adb.exe, pt/platform-tools/AdbWinApi.dll, pt/platform-tools/AdbWinUsbApi.dll PhoneDisk/adb/
+      - name: Скачать старый adb для Windows 7
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://dl.google.com/android/repository/platform-tools_r33.0.3-windows.zip -OutFile pt-old.zip
+          Expand-Archive pt-old.zip -DestinationPath pt-old
+          New-Item -ItemType Directory -Force PhoneDisk/adb-legacy | Out-Null
+          Copy-Item pt-old/platform-tools/adb.exe, pt-old/platform-tools/AdbWinApi.dll, pt-old/platform-tools/AdbWinUsbApi.dll PhoneDisk/adb-legacy/
       - name: Сборка
         run: dotnet build PhoneDisk/PhoneDisk.csproj -c Release -o out
       - uses: actions/upload-artifact@v4
